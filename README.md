@@ -73,10 +73,20 @@ Open <http://localhost:8000/?id=tt0068646>, or try `tt0111161` (The Shawshank Re
 > [!NOTE]
 > IMDb sometimes answers automated requests with a bot challenge page instead of the title page. When that happens the table comes back empty. Try again later, or from a different network.
 
+Run the tests with `composer test`.
+
+## 🔐 Security
+
+- Title ids are validated inside `ImdbScraper` itself (`tt` + 7 to 10 digits, anchored with `\z`), so a trailing newline or CRLF can never reach the request URL.
+- The scraper only talks to `https://www.imdb.com` with TLS verification on, at most 3 redirects, a 10 s timeout and a 5 MB response cap.
+- Every value is escaped with `htmlspecialchars` before output. The page sends a strict Content-Security-Policy, `nosniff`, `no-referrer` and `frame-ancestors 'none'`.
+- Bootstrap is loaded with Subresource Integrity. CI runs the tests and `composer audit`.
+
 ## 📁 Project structure
 
 ```
-public/index.php       input validation, page rendering (Bootstrap 5)
-src/ImdbScraper.php    fetch + parse (App\ImdbScraper)
-composer.json          PHP ^8.4, ext-dom, PSR-4 autoload, "serve" script
+public/index.php       security headers, page rendering (Bootstrap 5)
+src/ImdbScraper.php    validation, fetch + parse (App\ImdbScraper)
+tests/                 PHPUnit tests (no network needed)
+composer.json          PHP ^8.4, ext-dom, PSR-4 autoload, "serve" and "test" scripts
 ```
